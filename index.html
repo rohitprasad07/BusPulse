@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jodhpur Transit — Route Finder</title>
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Leaflet Routing Machine -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <!-- <div class="brand">
+      <div class="brand-logo" aria-hidden="true"></div>
+      <div> -->
+        <div class="brand-title">Jodhpur Transit</div>
+        <div class="brand-sub">Public Transport Route Finder</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="pill" id="cityBtn" aria-label="City">The Blue City</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Search / Controls -->
+    <section class="search-panel" aria-labelledby="searchHeading">
+      <h2 id="searchHeading">🔍 Find your route</h2>
+
+      <form class="search-box" id="routeForm" autocomplete="off">
+        <div class="field">
+          <label for="source" class="sr-only">Source</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-location-dot input-icon" aria-hidden="true"></i>
+            <input id="source" name="source" list="stopsList" placeholder="Enter current location or select a stop" aria-label="Source" />
+          </div>
+        </div>
+
+        <button type="button" id="swapBtn" class="swap" title="Swap source and destination" aria-label="Swap">
+          <i class="fa-solid fa-right-left"></i>
+        </button>
+
+        <div class="field">
+          <label for="destination" class="sr-only">Destination</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-map-pin input-icon" aria-hidden="true"></i>
+            <input id="destination" name="destination" list="stopsList" placeholder="Enter destination or select a stop" aria-label="Destination" />
+          </div>
+        </div>
+
+        <button id="findRouteBtn" class="cta" aria-label="Find route">Find Route →</button>
+
+        <datalist id="stopsList"></datalist>
+      </form>
+
+      <div class="quick-stats" aria-hidden="true">
+        <div class="stat">
+          <div id="busCount">—</div>
+          <small>Bus Routes</small>
+        </div>
+        <div class="stat">
+          <div id="localityCount">—</div>
+          <small>Localities</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map + route panel -->
+    <section class="map-area">
+      <div id="map" role="application" aria-label="Map showing transit routes"></div>
+
+      <aside class="info-panel" id="infoPanel" aria-live="polite">
+        <div class="panel-header">
+          <h3>Available Routes</h3>
+          <button id="clearBtn" class="icon-btn" title="Clear map" aria-label="Clear map"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div id="routeSummary" class="panel-body">
+          <p class="muted">Search for source and destination to see route details here.</p>
+        </div>
+
+        <div class="panel-footer">
+          <small>Demo routes — client-side routing for prototype purposes.</small>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> Jodhpur Transit • Helping you navigate the Blue City with ease.
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <!-- App script -->
+  <script src="script.js" defer></script>
+
+</body>
+</html>

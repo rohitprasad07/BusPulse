@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bus 1 Route – OSRM</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body { margin: 0; padding: 0; }
+    #map { height: 100vh; width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script>
+    // Initialize map
+    const map = L.map("map").setView([26.2737, 73.0095], 12);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+    }).addTo(map);
+
+    // Bus 1 stops
+    const bus1Stops = [
+      { name: "Air Force Area", coords: [26.253940, 73.039134] },
+      { name: "Kamla Mehta Circle", coords: [26.265962, 73.033365] },
+      { name: "Polytechnic College", coords: [26.266171, 73.024146] },
+      { name: "Ritya Bharuji Circle", coords: [26.268752, 73.018868] },
+      { name: "Medical Circle", coords: [26.271509, 73.008836] },
+      { name: "Rotary Circle", coords: [26.276304, 73.002090] },
+      { name: "Bombay Motor", coords: [26.278724, 72.999046] },
+      { name: "Jalori Gate", coords: [26.284546, 73.015711] },
+      { name: "Railway Station Jodhpur", coords: [26.2850, 73.0220] }
+    ];
+
+    // Show markers
+    bus1Stops.forEach(stop => {
+      L.marker(stop.coords).addTo(map).bindPopup(stop.name);
+    });
+
+    // Draw full bus route
+    async function drawFullRoute() {
+      for (let i = 0; i < bus1Stops.length - 1; i++) {
+        const start = bus1Stops[i].coords;
+        const end = bus1Stops[i + 1].coords;
+
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson&steps=true&alternatives=false`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (data.routes && data.routes.length > 0) {
+            const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+            L.polyline(coords, { weight: 5, color: 'blue', opacity: 0.8 }).addTo(map);
+          } else {
+            // fallback direct line if OSRM fails
+            L.polyline([start, end], { weight: 4, color: 'red', dashArray: '6' }).addTo(map);
+            console.warn("Fallback used (no OSRM route):", start, "→", end);
+          }
+        } catch (err) {
+          console.error("OSRM error:", err);
+          // fallback in case of error
+          L.polyline([start, end], { weight: 4, color: 'red', dashArray: '6' }).addTo(map);
+        }
+      }
+    }
+
+    drawFullRoute(); // call once
+  </script>
+</body>
+</html>

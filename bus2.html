@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bus 2 Route – OSRM</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body { margin:0; padding:0; }
+    #map { height: 100vh; width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script>
+    // Initialize map
+    const map = L.map("map").setView([26.28, 73.01], 13);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+    }).addTo(map);
+
+    // Bus 2 stops
+    const bus2Stops = [
+      { name: "Paota Circle", coords: [26.294014, 73.039033] },
+      { name: "Raj High Court", coords: [26.289940, 73.035650] },
+      { name: "Inox / MCD", coords: [26.289082, 73.029127] },
+      { name: "Sojati Gate", coords: [26.288447, 73.025812] },
+      { name: "Jalori Gate", coords: [26.284546, 73.015711] },
+      { name: "Sanichar Ji Ka Than", coords: [26.280583, 73.005095] },
+      { name: "Bombay Motors Circle", coords: [26.278724, 72.999046] },
+      { name: "Akhaliya Circle", coords: [26.277629, 72.991340] },
+      { name: "Pehla Puliya", coords: [26.273113, 72.979050] },
+      { name: "Jeeva Jyoti Hospital", coords: [26.268832, 72.971543] },
+      { name: "Bhati Ki Bawari (CHB)", coords: [26.266758, 72.966954] }
+    ];
+
+    // Add markers
+    bus2Stops.forEach(stop => {
+      L.marker(stop.coords).addTo(map).bindPopup(stop.name);
+    });
+
+    // Draw full route using OSRM API
+    async function drawFullRoute() {
+      for (let i = 0; i < bus2Stops.length - 1; i++) {
+        const start = bus2Stops[i].coords;
+        const end = bus2Stops[i + 1].coords;
+
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (data.routes && data.routes.length > 0) {
+            const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+            L.polyline(coords, { weight: 5, color: 'blue', opacity: 0.8 }).addTo(map);
+          }
+        } catch (err) {
+          console.error("OSRM fetch error:", err);
+        }
+      }
+    }
+
+    drawFullRoute();
+  </script>
+</body>
+</html>
